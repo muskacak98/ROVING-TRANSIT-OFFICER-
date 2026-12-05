@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roving Queue System</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#0a0d12;--hd1:#0b1426;--hd2:#12305a;--card:#12233f;--card2:#1b4b7e;--line:#2c4a73;--tx:#fff;--mut:#9fb4d1;--cy:#38c8ff;--yl:#ffd34d;--gn:#0b8f35;--gn2:#38d96b;--rd:#e5484d;--pill:#2a2a2d}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto}
+header{background:linear-gradient(180deg,var(--hd1),var(--hd2));padding:22px 22px 18px}
+header h1{margin:0;font-size:clamp(26px,6vw,44px);line-height:1.1;letter-spacing:.5px;text-transform:uppercase}
+header p{margin:10px 0 0;color:var(--mut);font-size:15px;letter-spacing:.5px}
+.tabs{display:flex;gap:6px;padding:20px 16px 0}
+.tabs button{flex:1;padding:14px;border:0;border-radius:999px;background:transparent;color:var(--mut);font-size:18px;cursor:pointer}
+.tabs button.on{background:var(--pill);color:#fff}
+main{padding:16px}
+.card{background:var(--card);border-radius:28px;padding:24px 20px;text-align:center}
+.lbl{color:#c9dcf5;font-size:clamp(18px,4.6vw,26px);letter-spacing:.5px;text-transform:uppercase}
+.who{font-size:clamp(34px,9vw,60px);font-weight:600;margin:18px 0 6px;line-height:1.1}
+.st{font-size:clamp(34px,9vw,60px);font-weight:600;color:var(--cy);margin:0 0 20px;line-height:1.1}
+.eta{background:var(--card2);border-radius:22px;padding:18px 10px}
+.eta small{display:block;font-size:18px;letter-spacing:.5px}
+.eta b{display:block;font-size:clamp(44px,13vw,80px);color:var(--yl);line-height:1.15;text-transform:uppercase}
+.eta i{display:block;font-style:normal;color:var(--mut);font-size:15px;margin-top:2px}
+hr{border:0;border-top:2px solid var(--line);margin:26px 0 20px}
+.nx{text-align:left}
+.nx h3{margin:0 0 14px;font-size:clamp(20px,5vw,28px);text-transform:uppercase}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.row .n{font-size:clamp(20px,5vw,30px)}
+.row .s{color:#a9c4ea;font-size:clamp(16px,4vw,22px)}
+.row .m{color:var(--yl);font-size:clamp(24px,6vw,38px);font-weight:600;white-space:nowrap}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:22px 4px 14px;color:#cfd8e6;font-size:18px;text-transform:uppercase}
+.badge{background:#0f3a1d;color:var(--gn2);padding:8px 16px;border-radius:999px;font-size:18px}
+.badge.p{background:#4a2a0a;color:#ffb454}
+.btn{display:block;width:100%;padding:20px;border-radius:999px;font-size:21px;border:2px solid #666;background:transparent;color:#fff;cursor:pointer;margin-top:12px}
+.btn.g{background:var(--gn);border-color:var(--gn)}
+.btn.sm{display:inline-block;width:auto;padding:10px 16px;font-size:16px;margin:0}
+.ok{color:var(--gn2);font-size:20px;margin:18px 4px;min-height:26px}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.admin label{display:block;color:var(--mut);font-size:14px;margin:14px 0 6px;text-transform:uppercase}
+input{width:100%;background:#0f1a2e;border:1px solid var(--line);color:#fff;border-radius:12px;padding:12px;font-size:16px}
+.er{background:var(--card);border-radius:18px;padding:12px;margin-top:10px;display:grid;grid-template-columns:1fr 84px;gap:8px}
+.er .a{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.er .a button{border:1px solid var(--line);background:#0f1a2e;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer}
+.er .a .cur{color:var(--gn2);font-size:14px;margin-right:auto}
+.er .a .del{color:#ff8a8d}
+.hint{color:var(--mut);font-size:14px;margin:18px 4px 40px}
+.tvfull .tabs,.tvfull .tools,.tvfull .btn,.tvfull .ok,.tvfull .hint{display:none}
+.tvfull main{padding-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 id="ttl">Group 2 North Roving Queue System</h1><p>TRANSIT OFFICER · MRT PUTRAJAYA LINE</p></header>
+<div class="tabs"><button id="t1" class="on">Paparan TV</button><button id="t2">Admin</button></div>
+<main>
+<section id="tv">
+<div class="card">
+<div class="lbl">Sekarang / Next Roving</div>
+<div class="who" id="who">-</div>
+<div class="st" id="st">-</div>
+<div class="eta"><small>ANGGARAN MASA</small><b id="eta">-</b><i id="cd"></i></div>
+<hr>
+<div class="nx"><h3>Giliran Seterusnya</h3><div id="next"></div></div>
+</div>
+<div class="meta"><span id="grp">Group 2 North</span><span class="badge" id="bdg">ACTIVE</span></div>
+<button class="btn g" id="nextBtn">NEXT ROVING →</button>
+<button class="btn" id="pauseBtn">Pause paparan</button>
+<div class="ok" id="msg"></div>
+<div class="tools"><button class="btn sm" id="fs">Skrin penuh TV</button><button class="btn sm" id="snd">Suara: On</button></div>
+<div class="hint" id="vh">Ketuk skrin sekali pada peranti TV untuk aktifkan suara panggilan nama dan minit.</div>
+</section>
+
+<section id="ad" class="admin" hidden>
+<label for="gname">Nama kumpulan</label>
+<input id="gname">
+<label>Senarai giliran roving (ikut turutan)</label>
+<div id="list"></div>
+<div class="tools" style="justify-content:flex-start"><button class="btn sm" id="add">+ Tambah pegawai</button><button class="btn sm" id="reset">Mula dari awal</button></div>
+<datalist id="stn">
+<option value="Sungai Buloh"><option value="Kampung Selamat"><option value="Kwasa Damansara"><option value="Kota Damansara"><option value="Surian"><option value="Mutiara Damansara"><option value="Bandar Utama"><option value="TTDI"><option value="Semantan"><option value="Pasar Seni"><option value="Merdeka"><option value="Bukit Bintang"><option value="Tun Razak Exchange"><option value="Cochrane"><option value="Taman Connaught"><option value="Sri Raya"><option value="Kajang"><option value="Putrajaya Sentral">
+</datalist>
+<div class="hint">Perubahan di sini terus dipaparkan pada skrin TV yang membuka halaman ini. Tekan NEXT ROVING di tab Paparan TV untuk memanggil giliran seterusnya.</div>
+</section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+var SUPABASE_URL="PASTE_PROJECT_URL_DI_SINI";
+var SUPABASE_KEY="PASTE_ANON_KEY_DI_SINI";
+var ADMIN_PIN="1234";
+</script>
+<script>
+(function(){
+var DEF={group:"Group 2 North",idx:0,paused:false,calledAt:Date.now(),msg:"",officers:[
+{n:"Awe",s:"Sungai Buloh",m:10},{n:"Fad",s:"Kampung Selamat",m:15},
+{n:"Luq",s:"Kwasa Damansara",m:12},{n:"Ajis",s:"Surian",m:10}]};
+var S=JSON.parse(JSON.stringify(DEF)),ref=null,sound=true,lastKey="";
+var $=function(i){return document.getElementById(i)};
+var unlocked=false;
+function guard(fn){return function(){if(unlocked||!ADMIN_PIN){fn();return}var p=prompt("Masukkan PIN admin:");if(p===ADMIN_PIN){unlocked=true;fn()}else if(p!==null){alert("PIN salah")}}}
+
+function save(){
+ render();
+ if(sb){sb.from("queue_state").upsert({id:"main",data:S,updated_at:new Date().toISOString()}).then(function(r){if(r.error)$("msg").textContent="Gagal simpan. Semak tetapan Supabase."})}
+}
+function norm(){if(!S.officers||!S.officers.length)S.officers=[{n:"Transit Officer 01",s:"-",m:10}];
+ if(S.idx>=S.officers.length||S.idx<0)S.idx=0}
+
+function show(id){$("tv").hidden=id!=="tv";$("ad").hidden=id!=="ad";$("t1").className=id==="tv"?"on":"";$("t2").className=id==="ad"?"on":"";if(id==="ad")buildAdmin()}
+$("t1").onclick=function(){show("tv")};$("t2").onclick=guard(function(){show("ad")});
+
+function render(){
+ norm();
+ var o=S.officers,c=o[S.idx];
+ $("ttl").textContent=(S.group||"Roving")+" Roving Queue System";
+ $("grp").textContent=S.group||"";
+ $("who").textContent=c.n;$("st").textContent=c.s;$("eta").textContent=c.m+" MINIT";
+ var nx=$("next");nx.textContent="";
+ var cnt=Math.min(o.length-1,4);
+ if(!cnt){var e=document.createElement("div");e.className="s row";e.textContent="Tiada giliran lain.";nx.appendChild(e)}
+ for(var k=1;k<=cnt;k++){var p=o[(S.idx+k)%o.length];
+  var r=document.createElement("div");r.className="row";
+  var l=document.createElement("div"),a=document.createElement("div"),b=document.createElement("div"),m=document.createElement("div");
+  a.className="n";a.textContent=(k+1)+". "+p.n;b.className="s";b.textContent=p.s;m.className="m";m.textContent=p.m+" min";
+  l.appendChild(a);l.appendChild(b);r.appendChild(l);r.appendChild(m);nx.appendChild(r)}
+ var bd=$("bdg");bd.textContent=S.paused?"DIJEDA":"ACTIVE";bd.className="badge"+(S.paused?" p":"");
+ $("pauseBtn").textContent=S.paused?"Sambung paparan":"Pause paparan";
+ $("msg").textContent=S.msg||"";
+ var key=S.idx+"|"+S.calledAt;
+ if(key!==lastKey){if(lastKey&&sound&&!S.paused)announce(c);lastKey=key}
+ tick();
+}
+function tick(){
+ var c=S.officers[S.idx];if(!c)return;
+ var left=Math.round((S.calledAt+c.m*60000-Date.now())/1000);
+ var cd=$("cd");
+ if(S.paused){cd.textContent="Paparan dijeda"}
+ else if(left>=0){cd.textContent="Baki "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0")}
+ else{cd.textContent="Lewat "+Math.ceil(-left/60)+" min"}
+}
+setInterval(tick,1000);
+
+function announce(c){
+ try{var ctx=new (window.AudioContext||window.webkitAudioContext)(),t=ctx.currentTime;
+  [660,880].forEach(function(f,i){var os=ctx.createOscillator(),g=ctx.createGain();os.frequency.value=f;os.connect(g);g.connect(ctx.destination);
+   g.gain.setValueAtTime(.2,t+i*.25);g.gain.exponentialRampToValueAtTime(.001,t+i*.25+.22);os.start(t+i*.25);os.stop(t+i*.25+.25)});}catch(e){}
+ try{var txt="Perhatian. "+c.n+", giliran roving di "+c.s+". Anggaran masa "+c.m+" minit.";speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.lang="ms-MY";u.rate=.9;var vs=speechSynthesis.getVoices();for(var q=0;q<vs.length;q++){if(/^(ms|id)/i.test(vs[q].lang)){u.voice=vs[q];break}}setTimeout(function(){speechSynthesis.speak(u)},700)}catch(e){}
+}
+
+$("nextBtn").onclick=guard(function(){
+ S.idx=(S.idx+1)%S.officers.length;S.calledAt=Date.now();S.paused=false;S.msg="Giliran seterusnya telah dipanggil.";save();
+});
+$("pauseBtn").onclick=guard(function(){S.paused=!S.paused;S.msg="";save()});
+$("snd").onclick=function(){sound=!sound;this.textContent="Suara: "+(sound?"On":"Off")};
+document.addEventListener("pointerdown",function(){try{var w=new SpeechSynthesisUtterance(" ");w.volume=0;speechSynthesis.speak(w)}catch(e){}$("vh").style.display="none"},{once:true});
+$("fs").onclick=function(){
+ var d=document.documentElement;document.body.classList.toggle("tvfull");
+ if(document.body.classList.contains("tvfull")){try{d.requestFullscreen&&d.requestFullscreen()}catch(e){}}
+};
+document.addEventListener("dblclick",function(){if(document.body.classList.contains("tvfull")){document.body.classList.remove("tvfull");try{document.exitFullscreen&&document.exitFullscreen()}catch(e){}}});
+
+/* admin */
+function inp(v,type,cb,ph){var i=document.createElement("input");i.value=v;if(type)i.type=type;if(ph)i.placeholder=ph;i.onchange=function(){cb(i.value)};return i}
+function btn(t,cb,cls){var b=document.createElement("button");b.textContent=t;if(cls)b.className=cls;b.onclick=cb;return b}
+function buildAdmin(){
+ $("gname").value=S.group||"";
+ var L=$("list");L.textContent="";
+ S.officers.forEach(function(o,i){
+  var d=document.createElement("div");d.className="er";
+  var n=inp(o.n,"",function(v){o.n=v||o.n;save()},"Nama pegawai");
+  var m=inp(o.m,"number",function(v){o.m=Math.max(1,parseInt(v)||1);save()},"Min");m.min=1;
+  var s=inp(o.s,"",function(v){o.s=v||"-";save()},"Stesen");s.setAttribute("list","stn");s.style.gridColumn="1/-1";
+  var a=document.createElement("div");a.className="a";
+  var c=document.createElement("span");c.className="cur";c.textContent=i===S.idx?"● Sekarang":(i+1)+".";
+  a.appendChild(c);
+  a.appendChild(btn("▶ Sekarang",function(){S.idx=i;S.calledAt=Date.now();S.msg="";save();buildAdmin()}));
+  a.appendChild(btn("▲",function(){mv(i,-1)}));a.appendChild(btn("▼",function(){mv(i,1)}));
+  a.appendChild(btn("Padam",function(){if(S.officers.length<2)return;S.officers.splice(i,1);if(S.idx>=S.officers.length)S.idx=0;save();buildAdmin()},"del"));
+  d.appendChild(n);d.appendChild(m);d.appendChild(s);d.appendChild(a);L.appendChild(d)});
+}
+function mv(i,dir){var j=i+dir,o=S.officers;if(j<0||j>=o.length)return;var t=o[i];o[i]=o[j];o[j]=t;
+ if(S.idx===i)S.idx=j;else if(S.idx===j)S.idx=i;save();buildAdmin()}
+$("gname").onchange=function(){S.group=this.value||"Group";save()};
+$("add").onclick=function(){S.officers.push({n:"Transit Officer "+String(S.officers.length+1).padStart(2,"0"),s:"-",m:10});save();buildAdmin()};
+$("reset").onclick=function(){S.idx=0;S.calledAt=Date.now();S.paused=false;S.msg="";save();buildAdmin()};
+
+render();
+
+/* shared sync */
+var sb=null;
+function apply(d){if(d&&d.officers){S=d;render();if(!$("ad").hidden&&!(document.activeElement&&document.activeElement.matches("input")))buildAdmin()}}
+function pull(){sb.from("queue_state").select("data").eq("id","main").maybeSingle().then(function(r){if(r.data)apply(r.data.data)})}
+try{
+ if(window.supabase&&SUPABASE_URL.indexOf("http")===0){
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  pull();
+  sb.channel("q").on("postgres_changes",{event:"*",schema:"public",table:"queue_state"},function(p){apply(p.new&&p.new.data)}).subscribe();
+  setInterval(pull,5000);
+ }else{$("msg").textContent="Mod demo: Supabase belum disetkan."}
+}catch(e){}
+})();
+</script>
+</body>
+</html>
